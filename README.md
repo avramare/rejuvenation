@@ -18,6 +18,28 @@ Most failures aren't bugs — they're broken *locators*. A developer renames a C
 
 `selfless-healer` adds a thin recovery layer in front of your locators. When the intended selector breaks, it re-finds the element from its *semantic intent* (accessibility role, test id, label, text), records the heal so the drift is visible, and caches the fix so it's paid for once. Crucially, it heals broken **locators**, never broken **features** — if an element genuinely no longer exists, the test fails loudly.
 
+## How it works
+
+```mermaid
+flowchart TD
+    A["sh.find(descriptor)"] --> B{"Tier 1: primary selector<br/>matches?"}
+    B -- yes --> Z["✅ return Locator<br/>(zero overhead, no heal)"]
+    B -- no --> C{"Tier 2: cached heal<br/>for this key?"}
+    C -- yes --> Y["✅ return + log heal"]
+    C -- no --> D{"Tier 3: rule-based<br/>semantic fallbacks?"}
+    D -- "exact match" --> X["✅ cache + log heal"]
+    D -- none --> E{"Tier 4: LLM<br/>(optional, off by default)"}
+    E -- "validated match" --> W["✅ cache + log heal"]
+    E -- "no / disabled" --> F["❌ throw — investigate the feature"]
+```
+
+| Tier | Mechanism | Cost | Deterministic | Needs network/key |
+|------|-----------|------|---------------|-------------------|
+| 1 — primary | the author's selector | none | ✅ | no |
+| 2 — cache | replay a prior heal | negligible | ✅ | no |
+| 3 — rule-based | role / test id / label / text fallbacks | low | ✅ | no |
+| 4 — LLM | DOM + intent → validated selector | seconds + tokens | ❌ | only if enabled |
+
 ## Project structure
 
 ```

@@ -4,7 +4,7 @@ import type { SelfHeal } from '../../src/self-heal';
 export class InventoryPage {
   constructor(
     private readonly page: Page,
-    private readonly sf: SelfHeal
+    private readonly sh: SelfHeal
   ) { }
 
   url(): string {
@@ -12,7 +12,7 @@ export class InventoryPage {
   }
 
   title() {
-    return this.sf.find({
+    return this.sh.find({
       key: 'inventory.title',
       primary: ".title--legacy", // real selector: .title
       intent: 'The "Products" page heading',
@@ -21,7 +21,7 @@ export class InventoryPage {
   }
 
   addBackpackToCart() {
-    return this.sf.find({
+    return this.sh.find({
       key: 'inventory.addBackpackToCart',
       primary: "#add-backpack-btn--legacy",
       intent: "The 'Add to cart' button for the Sauce Labs Backpack",
@@ -33,11 +33,22 @@ export class InventoryPage {
   }
   
   cartBadge() {
-    return this.sf.find({
+    return this.sh.find({
       key: "inventory.cartBadge",
       primary: ".shopping_cart_badge", // correct → tier 1
       intent: "The cart item-count badge",
       fallbacks: { css: [".shopping_cart_link .fa-layers-counter"] },
     });
+  }
+
+  shoppingCart() {
+    return this.sh.find({
+      key: 'inventory.shoppingCart',
+      primary: ".shopping_cart_container",
+      intent: "The link to cart page",
+      fallbacks: {
+        css: [".shopping_cart_link"]
+      },
+    })
   }
 }

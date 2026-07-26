@@ -1,6 +1,7 @@
 import { test, expect } from "../src/self-heal/fixtures";
 import { LoginPage } from "./pages/login.page";
 import { InventoryPage } from "./pages/inventory.page";
+import { CartPage } from "./pages/cart.page";
 
 test.describe("self-healing in real login flow", () => {
     test("logs in despite stale selectors", async ({ page, sh }) => {
@@ -25,7 +26,24 @@ test.describe("self-healing in real login flow", () => {
       await (await inventory.addBackpackToCart()).click();
       await expect(await inventory.cartBadge()).toHaveText("1");
     });
-  
+
+  test("adds an item to the cart and proceed to checkout via healed locators", async ({ page, sh }) => {
+      const login = new LoginPage(page, sh);
+      const inventory = new InventoryPage(page, sh);
+      const cart = new CartPage(page, sh);
+
+      await login.goto();
+      await login.login("standard_user", "secret_sauce");
+
+      await (await inventory.addBackpackToCart()).click();
+      await expect(await inventory.cartBadge()).toHaveText("1");
+
+      await (await inventory.shoppingCart()).click();
+
+      await expect(page).toHaveURL(/cart\.html/);
+      await expect(await cart.title()).toHaveText("Your Cart")
+    });
+      
   test("a genuinely missing element is NOT healed (fails loudly)", async ({ page, sh }) => {
     // This documents the most important guarantee: sh heals broken
     // *locators*, not broken *features*. With no valid fallback, it throws.
